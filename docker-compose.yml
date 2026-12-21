@@ -1,0 +1,30 @@
+services:
+  db:
+    image: postgis/postgis:17-3.5
+    container_name: chaski-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-chaski}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-chaski}
+      POSTGRES_DB: ${POSTGRES_DB:-chaski}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - chaski-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-chaski} -d ${POSTGRES_DB:-chaski}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  mqtt:
+    image: eclipse-mosquitto:2
+    container_name: chaski-mqtt
+    restart: unless-stopped
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./infra/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+
+volumes:
+  chaski-db:
