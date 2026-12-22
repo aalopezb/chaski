@@ -1,0 +1,27 @@
+"""Configuración del backend leída de variables de entorno o del archivo .env."""
+
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+RAIZ_REPO = Path(__file__).resolve().parents[2]
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=(RAIZ_REPO / ".env", ".env"),
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+    database_url: str = "postgresql+psycopg://chaski:chaski@localhost:5432/chaski"
+    jwt_secret: str = "solo-para-desarrollo-cambiar-en-produccion"
+    jwt_minutos_expiracion: int = 60
+    mqtt_host: str = "localhost"
+    mqtt_port: int = 1883
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
