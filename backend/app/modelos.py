@@ -1,0 +1,9 @@
+"""Registro de todos los modelos SQLAlchemy.
+
+Alembic importa este módulo para conocer las tablas. Cuando un contexto agregue
+modelos nuevos, se importan aquí.
+"""
+
+from app.shared.infrastructure.database import Base
+
+__all__ = ["Base"]
