@@ -10,7 +10,7 @@ Proyecto final de Programación para Dispositivos Móviles, Carrera de Sistemas 
 | Integrante | Área principal |
 |---|---|
 | Abel López | Backend base, Identidad, Suscripciones |
-| Jhonatan Caluguillin | App móvil Flet |
+| Jhonatan Caluguillin | App móvil React Native |
 | Sebastian Benalcazar | Login y seguridad, IA de voz, pruebas |
 | Xavier Andrade | Dominio de reportes y pertenencias, MQTT, ESP32 |
 
@@ -33,7 +33,7 @@ Contextos: `identidad`, `reportes`, `pertenencias` (sprint 2) y `suscripciones` 
 ```
 chaski/
 ├── backend/          # API en FastAPI + SQLAlchemy + Alembic
-├── mobile/           # App en Flet (Python)
+├── mobile/           # App en React Native con Expo (TypeScript)
 ├── docs/             # Lenguaje ubicuo, bounded contexts, decisiones
 ├── infra/            # Configuración de Mosquitto
 └── docker-compose.yml  # PostgreSQL + PostGIS y Mosquitto
@@ -41,7 +41,8 @@ chaski/
 
 ## Requisitos
 
-- Python 3.12 o superior
+- Python 3.12 o superior (backend)
+- Node.js 22 LTS y la app Expo Go en el celular (app móvil)
 - Docker Desktop
 - Git y Visual Studio Code
 
