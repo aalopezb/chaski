@@ -21,9 +21,9 @@ htmlcov/
 .DS_Store
 Thumbs.db
 
-# Flet
-mobile/build/
-mobile/storage/
+# React Native / Expo (mobile/.gitignore tiene el detalle)
+node_modules/
+.expo/
 
 # Datos locales
 *.log
