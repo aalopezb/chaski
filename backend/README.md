@@ -45,3 +45,12 @@ alembic revision --autogenerate -m "descripcion corta"
 ```
 
 Revisa siempre el archivo generado en `alembic/versions/` antes de hacer commit.
+
+## Datos de prueba
+
+Carga 30 reportes alrededor de la UCE para ver el mapa con datos:
+
+```bash
+python -m scripts.seed_reportes            # crea (o recrea) los 30 reportes
+python -m scripts.seed_reportes --limpiar  # los borra
+```
