@@ -4,6 +4,7 @@ Alembic importa este módulo para conocer las tablas. Cuando un contexto agregue
 modelos nuevos, se importan aquí.
 """
 
+from app.reportes.infrastructure.modelos import ReporteModelo
 from app.shared.infrastructure.database import Base
 
-__all__ = ["Base"]
+__all__ = ["Base", "ReporteModelo"]
