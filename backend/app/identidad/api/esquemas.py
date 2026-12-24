@@ -1,0 +1,23 @@
+"""Esquemas de entrada y salida de la API de Identidad (Pydantic)."""
+
+from uuid import UUID
+
+from pydantic import BaseModel, Field
+
+
+class RegistroEntrada(BaseModel):
+    nombre: str = Field(examples=["Abel"])
+    apellido: str = Field(examples=["López"])
+    correo: str = Field(examples=["aalopezb@uce.edu.ec"])
+    codigo_dactilar: str = Field(
+        description="Los 6 primeros caracteres del código dactilar de la cédula",
+        examples=["V4343V"],
+    )
+    contrasena: str = Field(examples=["Chaski2026"])
+
+
+class EstudianteSalida(BaseModel):
+    id: UUID
+    nombre_completo: str
+    correo: str
+    verificado: bool
