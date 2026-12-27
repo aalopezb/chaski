@@ -1,0 +1,18 @@
+# Reglas de estilo para el código Python (backend). La app móvil usa TypeScript.
+line-length = 100
+target-version = "py312"
+extend-exclude = ["backend/alembic/versions", "mobile"]
+
+[lint]
+# E/W: estilo PEP 8, F: errores, I: orden de imports, B: errores comunes, UP: sintaxis moderna, N: nombres
+select = ["E", "W", "F", "I", "B", "UP", "N"]
+ignore = [
+  "B008",  # FastAPI usa Depends() en los parámetros por diseño
+  "N818",  # usamos nombres en español para las excepciones (ErrorDeReporte)
+]
+
+[lint.isort]
+known-first-party = ["app", "scripts", "tests"]
+
+[format]
+quote-style = "double"
