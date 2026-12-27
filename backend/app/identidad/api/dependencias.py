@@ -8,9 +8,14 @@ from app.config import get_settings
 from app.identidad.application.errores import TokenInvalido
 from app.identidad.application.iniciar_sesion import IniciarSesion
 from app.identidad.application.registrar_estudiante import RegistrarEstudiante
+from app.identidad.application.verificacion import EnviarCodigoDeVerificacion, VerificarCorreo
 from app.identidad.domain.estudiante import Estudiante
 from app.identidad.infrastructure.hasher_argon2 import HasherArgon2
-from app.identidad.infrastructure.repositorio_sqlalchemy import RepositorioDeEstudiantesSQLAlchemy
+from app.identidad.infrastructure.notificador_consola import NotificadorConsola
+from app.identidad.infrastructure.repositorio_sqlalchemy import (
+    RepositorioDeCodigosSQLAlchemy,
+    RepositorioDeEstudiantesSQLAlchemy,
+)
 from app.identidad.infrastructure.tokens_jwt import TokensJWT
 from app.shared.infrastructure.database import get_db
 
@@ -70,3 +75,28 @@ def get_estudiante_actual(
     if estudiante is None:
         raise no_autorizado
     return estudiante
+
+
+def get_repositorio_codigos(db: Session = Depends(get_db)):
+    return RepositorioDeCodigosSQLAlchemy(db)
+
+
+def get_notificador() -> NotificadorConsola:
+    return NotificadorConsola()
+
+
+def get_enviar_codigo(
+    repositorio=Depends(get_repositorio_estudiantes),
+    codigos=Depends(get_repositorio_codigos),
+    hasher=Depends(get_hasher),
+    notificador=Depends(get_notificador),
+) -> EnviarCodigoDeVerificacion:
+    return EnviarCodigoDeVerificacion(repositorio, codigos, hasher, notificador)
+
+
+def get_verificar_correo(
+    repositorio=Depends(get_repositorio_estudiantes),
+    codigos=Depends(get_repositorio_codigos),
+    hasher=Depends(get_hasher),
+) -> VerificarCorreo:
+    return VerificarCorreo(repositorio, codigos, hasher)

@@ -42,3 +42,21 @@ def test_guardar_dos_veces_actualiza(db):
     db.expire_all()
 
     assert repositorio.obtener(estudiante.id).verificado
+
+
+def test_guardar_obtener_y_eliminar_codigo(db):
+    from app.identidad.domain.codigo_verificacion import CodigoVerificacion
+    from app.identidad.infrastructure.repositorio_sqlalchemy import RepositorioDeCodigosSQLAlchemy
+
+    estudiante = nuevo("codigo.repo@uce.edu.ec")
+    RepositorioDeEstudiantesSQLAlchemy(db).guardar(estudiante)
+    codigos = RepositorioDeCodigosSQLAlchemy(db)
+
+    codigos.guardar(CodigoVerificacion(estudiante_id=estudiante.id, hash_codigo="$argon2id$x"))
+    db.expire_all()
+    guardado = codigos.obtener(estudiante.id)
+    codigos.eliminar(estudiante.id)
+
+    assert guardado.hash_codigo == "$argon2id$x"
+    assert not guardado.expirado()
+    assert codigos.obtener(estudiante.id) is None

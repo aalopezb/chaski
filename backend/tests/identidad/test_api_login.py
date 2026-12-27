@@ -1,10 +1,22 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from app.identidad.api.dependencias import get_hasher, get_repositorio_estudiantes, get_tokens
+from app.identidad.api.dependencias import (
+    get_hasher,
+    get_notificador,
+    get_repositorio_codigos,
+    get_repositorio_estudiantes,
+    get_tokens,
+)
 from app.main import create_app
 from app.shared.infrastructure.database import get_db
-from tests.identidad.fakes import HasherFalso, RepositorioEnMemoria, TokensFalsos
+from tests.identidad.fakes import (
+    HasherFalso,
+    NotificadorFalso,
+    RepositorioDeCodigosEnMemoria,
+    RepositorioEnMemoria,
+    TokensFalsos,
+)
 
 REGISTRO = {
     "nombre": "Abel",
@@ -28,8 +40,16 @@ def cliente():
     app.dependency_overrides[get_hasher] = HasherFalso
     app.dependency_overrides[get_tokens] = TokensFalsos
     app.dependency_overrides[get_db] = SesionFalsa
+    codigos = RepositorioDeCodigosEnMemoria()
+    notificador = NotificadorFalso()
+    app.dependency_overrides[get_repositorio_codigos] = lambda: codigos
+    app.dependency_overrides[get_notificador] = lambda: notificador
     cliente = TestClient(app)
     cliente.post("/auth/registro", json=REGISTRO)
+    cliente.post(
+        "/auth/verificar",
+        json={"correo": REGISTRO["correo"], "codigo": notificador.enviados[REGISTRO["correo"]]},
+    )
     return cliente
 
 

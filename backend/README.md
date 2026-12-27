@@ -54,3 +54,12 @@ Carga 30 reportes alrededor de la UCE para ver el mapa con datos:
 python -m scripts.seed_reportes            # crea (o recrea) los 30 reportes
 python -m scripts.seed_reportes --limpiar  # los borra
 ```
+
+## Probar el registro completo
+
+1. `uvicorn app.main:app --reload` y abrir http://localhost:8000/docs
+2. `POST /auth/registro` con tus datos (correo `@uce.edu.ec`, código dactilar de 6 caracteres).
+3. Mira la consola de uvicorn: aparece `[Chaski] Código de verificación para ...: 123456`.
+4. `POST /auth/verificar` con el correo y ese código.
+5. `POST /auth/login` devuelve el `access_token`.
+6. En /docs pulsa **Authorize**, pega el token y prueba `GET /auth/yo`.

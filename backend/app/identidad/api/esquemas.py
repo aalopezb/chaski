@@ -32,3 +32,16 @@ class TokenSalida(BaseModel):
     access_token: str
     token_type: str = "bearer"
     estudiante: EstudianteSalida
+
+
+class VerificarEntrada(BaseModel):
+    correo: str = Field(examples=["aalopezb@uce.edu.ec"])
+    codigo: str = Field(min_length=6, max_length=6, pattern=r"^\d{6}$", examples=["048213"])
+
+
+class ReenviarEntrada(BaseModel):
+    correo: str = Field(examples=["aalopezb@uce.edu.ec"])
+
+
+class Mensaje(BaseModel):
+    mensaje: str

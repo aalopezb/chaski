@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from app.identidad.application.errores import CredencialesInvalidas
+from app.identidad.application.errores import CredencialesInvalidas, EstudianteNoVerificado
 from app.identidad.application.puertos import GeneradorDeTokens, HasherDeSecretos
 from app.identidad.domain.errores import CorreoInvalido
 from app.identidad.domain.estudiante import Estudiante
@@ -36,6 +36,10 @@ class IniciarSesion:
         estudiante = self._repositorio.buscar_por_correo(correo_vo)
         if estudiante is None or not self._hasher.verificar(contrasena, estudiante.hash_contrasena):
             raise CredencialesInvalidas()
+
+        # Solo entra quien confirmó su correo institucional (tarea 1.12).
+        if not estudiante.verificado:
+            raise EstudianteNoVerificado()
 
         # Si cambiamos los parámetros de argon2, el hash se actualiza al entrar.
         if self._hasher.necesita_rehash(estudiante.hash_contrasena):

@@ -26,3 +26,9 @@ class GeneradorDeTokens(Protocol):
     def leer(self, token: str) -> UUID:
         """Devuelve el id del estudiante o lanza TokenInvalido."""
         ...
+
+
+class NotificadorDeCodigos(Protocol):
+    """Hace llegar el código de verificación al estudiante (correo, consola...)."""
+
+    def enviar(self, correo: str, nombre: str, codigo: str) -> None: ...
