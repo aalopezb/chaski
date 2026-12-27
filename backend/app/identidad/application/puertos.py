@@ -5,6 +5,7 @@ Así se pueden probar con implementaciones falsas y cambiar la tecnología sin t
 """
 
 from typing import Protocol
+from uuid import UUID
 
 
 class HasherDeSecretos(Protocol):
@@ -15,3 +16,13 @@ class HasherDeSecretos(Protocol):
     def verificar(self, secreto: str, hash_guardado: str) -> bool: ...
 
     def necesita_rehash(self, hash_guardado: str) -> bool: ...
+
+
+class GeneradorDeTokens(Protocol):
+    """Crea y lee los tokens de sesión (JWT)."""
+
+    def crear(self, estudiante_id: UUID, correo: str) -> str: ...
+
+    def leer(self, token: str) -> UUID:
+        """Devuelve el id del estudiante o lanza TokenInvalido."""
+        ...
