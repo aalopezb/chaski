@@ -21,3 +21,14 @@ class EstudianteSalida(BaseModel):
     nombre_completo: str
     correo: str
     verificado: bool
+
+
+class LoginEntrada(BaseModel):
+    correo: str = Field(examples=["aalopezb@uce.edu.ec"])
+    contrasena: str = Field(examples=["Chaski2026"])
+
+
+class TokenSalida(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    estudiante: EstudianteSalida
