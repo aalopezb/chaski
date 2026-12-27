@@ -34,3 +34,15 @@ class HasherFalso:
 
     def necesita_rehash(self, hash_guardado: str) -> bool:
         return False
+
+
+class TokensFalsos:
+    def crear(self, estudiante_id: UUID, correo: str) -> str:
+        return f"token:{estudiante_id}"
+
+    def leer(self, token: str) -> UUID:
+        from app.identidad.application.errores import TokenInvalido
+
+        if not token.startswith("token:"):
+            raise TokenInvalido()
+        return UUID(token.removeprefix("token:"))
