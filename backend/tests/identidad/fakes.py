@@ -46,3 +46,27 @@ class TokensFalsos:
         if not token.startswith("token:"):
             raise TokenInvalido()
         return UUID(token.removeprefix("token:"))
+
+
+class RepositorioDeCodigosEnMemoria:
+    def __init__(self):
+        self.codigos = {}
+
+    def guardar(self, codigo) -> None:
+        self.codigos[codigo.estudiante_id] = codigo
+
+    def obtener(self, estudiante_id: UUID):
+        return self.codigos.get(estudiante_id)
+
+    def eliminar(self, estudiante_id: UUID) -> None:
+        self.codigos.pop(estudiante_id, None)
+
+
+class NotificadorFalso:
+    """Guarda el último código enviado a cada correo para usarlo en las pruebas."""
+
+    def __init__(self):
+        self.enviados: dict[str, str] = {}
+
+    def enviar(self, correo: str, nombre: str, codigo: str) -> None:
+        self.enviados[correo] = codigo
