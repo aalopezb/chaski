@@ -35,8 +35,9 @@ export default function Login() {
     };
     setErrores(nuevos);
     if (nuevos.correo || nuevos.contrasena) return;
-    // TODO(2.9): llamar a POST /auth/login y guardar el token.
-    Alert.alert('Chaski', 'Formato correcto. La conexión con el servidor llega en el sprint 2.');
+    // TODO(2.9): llamar a POST /auth/login y guardar el token antes de entrar.
+    // replace (y no push) para que el botón atrás no vuelva al login.
+    router.replace('/inicio');
   }
 
   return (
