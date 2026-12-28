@@ -1,8 +1,10 @@
+from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 import pytest
 
 from app.reportes.domain.categoria import Categoria
+from app.reportes.domain.coordenada import Coordenada
 from app.reportes.domain.reporte import Reporte
 from app.reportes.infrastructure.repositorio_sqlalchemy import RepositorioDeReportesSQLAlchemy
 
@@ -66,3 +68,37 @@ def test_postgis_calcula_la_distancia_en_metros(db):
     ).scalar_one()
 
     assert 95 < metros < 105
+
+
+# --- Búsqueda por cercanía (tarea 2.2) ---
+
+# Un punto en medio del océano, para que los datos del seed no interfieran.
+CENTRO = Coordenada(0.0, -30.0)
+HACE_UN_MES = datetime.now(UTC) - timedelta(days=30)
+
+
+def test_buscar_cercanos_respeta_el_radio_y_ordena_por_distancia(db):
+    repositorio = RepositorioDeReportesSQLAlchemy(db)
+    a_300_m = nuevo_reporte(latitud=0.0027, longitud=-30.0)
+    a_100_m = nuevo_reporte(latitud=0.0009, longitud=-30.0)
+    a_2_km = nuevo_reporte(latitud=0.018, longitud=-30.0)
+    for reporte in (a_300_m, a_100_m, a_2_km):
+        repositorio.guardar(reporte)
+
+    cercanos = repositorio.buscar_cercanos(CENTRO, 1000, HACE_UN_MES)
+
+    assert cercanos == [a_100_m, a_300_m]
+
+
+def test_buscar_cercanos_filtra_categoria_fecha_e_inactivos(db):
+    repositorio = RepositorioDeReportesSQLAlchemy(db)
+    rojo = nuevo_reporte(latitud=0.0, longitud=-30.0, categoria="rojo")
+    amarillo = nuevo_reporte(latitud=0.0, longitud=-30.0)
+    antiguo = nuevo_reporte(latitud=0.0, longitud=-30.0, categoria="rojo")
+    antiguo.creado_en = HACE_UN_MES - timedelta(days=1)
+    inactivo = nuevo_reporte(latitud=0.0, longitud=-30.0, categoria="rojo")
+    inactivo.activo = False
+    for reporte in (rojo, amarillo, antiguo, inactivo):
+        repositorio.guardar(reporte)
+
+    assert repositorio.buscar_cercanos(CENTRO, 500, HACE_UN_MES, Categoria.ROJO) == [rojo]

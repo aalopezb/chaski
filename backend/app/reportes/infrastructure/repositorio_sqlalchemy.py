@@ -1,11 +1,13 @@
 """Adaptador del RepositorioDeReportes con SQLAlchemy + PostGIS."""
 
+from datetime import datetime
 from uuid import UUID
 
 from geoalchemy2 import Geometry, WKTElement
 from sqlalchemy import cast, func, select
 from sqlalchemy.orm import Session
 
+from app.reportes.domain.categoria import Categoria
 from app.reportes.domain.coordenada import Coordenada
 from app.reportes.domain.reporte import Reporte
 from app.reportes.infrastructure.modelos import ReporteModelo
@@ -42,6 +44,28 @@ class RepositorioDeReportesSQLAlchemy:
             .where(ReporteModelo.activo.is_(True))
             .order_by(ReporteModelo.creado_en.desc())
             .limit(limite)
+        ).all()
+        return [_a_dominio(*fila) for fila in filas]
+
+    def buscar_cercanos(
+        self,
+        centro: Coordenada,
+        radio_metros: int,
+        desde: datetime,
+        categoria: Categoria | None = None,
+        limite: int = 200,
+    ) -> list[Reporte]:
+        punto = WKTElement(centro.como_wkt(), srid=4326)
+        consulta = select(ReporteModelo, _LATITUD, _LONGITUD).where(
+            ReporteModelo.activo.is_(True),
+            ReporteModelo.creado_en >= desde,
+            # ST_DWithin usa el índice GiST; con geography, el radio va en metros.
+            func.ST_DWithin(ReporteModelo.ubicacion, punto, radio_metros),
+        )
+        if categoria is not None:
+            consulta = consulta.where(ReporteModelo.categoria == categoria)
+        filas = self._session.execute(
+            consulta.order_by(func.ST_Distance(ReporteModelo.ubicacion, punto)).limit(limite)
         ).all()
         return [_a_dominio(*fila) for fila in filas]
 
