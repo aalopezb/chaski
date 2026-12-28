@@ -23,8 +23,11 @@ alembic upgrade head
 ## Ejecutar la API
 
 ```bash
-uvicorn app.main:app --reload
+uvicorn app.main:app --reload --host 0.0.0.0
 ```
+
+`--host 0.0.0.0` permite que el celular se conecte por la red Wi-Fi. Si Windows pregunta por el
+firewall, acepta el acceso en redes privadas.
 
 - API: http://localhost:8000
 - Documentación interactiva: http://localhost:8000/docs
@@ -63,3 +66,8 @@ python -m scripts.seed_reportes --limpiar  # los borra
 4. `POST /auth/verificar` con el correo y ese código.
 5. `POST /auth/login` devuelve el `access_token`.
 6. En /docs pulsa **Authorize**, pega el token y prueba `GET /auth/yo`.
+
+## Probar los reportes
+
+Con la sesión autorizada en /docs, `POST /reportes` con `categoria` (`rojo`, `amarillo`, `verde` o
+`gris`), `latitud` y `longitud`. Sin sesión devuelve 401.
