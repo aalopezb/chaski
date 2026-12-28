@@ -5,6 +5,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field
 
+from app.reportes.application.consultar_cercanos import ReporteCercano
 from app.reportes.domain.reporte import MAX_CARACTERES_DESCRIPCION, Reporte
 
 
@@ -39,3 +40,12 @@ class ReporteSalida(BaseModel):
             longitud=reporte.coordenada.longitud,
             creado_en=reporte.creado_en,
         )
+
+
+class ReporteCercanoSalida(ReporteSalida):
+    distancia_metros: float
+
+    @classmethod
+    def desde_cercano(cls, cercano: ReporteCercano) -> "ReporteCercanoSalida":
+        base = ReporteSalida.desde_dominio(cercano.reporte)
+        return cls(**base.model_dump(), distancia_metros=cercano.distancia_metros)

@@ -1,12 +1,13 @@
 """Endpoints de Reportes: /reportes/..."""
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
 from app.identidad.api.dependencias import get_estudiante_actual
 from app.identidad.domain.estudiante import Estudiante
-from app.reportes.api.dependencias import get_crear_reporte
-from app.reportes.api.esquemas import ReporteEntrada, ReporteSalida
+from app.reportes.api.dependencias import get_consultar_cercanos, get_crear_reporte
+from app.reportes.api.esquemas import ReporteCercanoSalida, ReporteEntrada, ReporteSalida
+from app.reportes.application.consultar_cercanos import ConsultarReportesCercanos
 from app.reportes.application.crear_reporte import CrearReporte, DatosDeReporte
 from app.shared.infrastructure.database import get_db
 
@@ -24,3 +25,18 @@ def crear(
     reporte = caso_de_uso.ejecutar(DatosDeReporte(autor_id=estudiante.id, **entrada.model_dump()))
     db.commit()
     return ReporteSalida.desde_dominio(reporte)
+
+
+@router.get("/cercanos", response_model=list[ReporteCercanoSalida])
+def cercanos(
+    latitud: float = Query(ge=-90, le=90, examples=[-0.2001]),
+    longitud: float = Query(ge=-180, le=180, examples=[-78.5035]),
+    radio_metros: int = Query(default=1000, ge=50, le=5000),
+    categoria: str | None = Query(default=None, description="rojo, amarillo, verde o gris"),
+    dias: int = Query(default=30, ge=1, le=90, description="Antigüedad máxima"),
+    _estudiante: Estudiante = Depends(get_estudiante_actual),
+    caso_de_uso: ConsultarReportesCercanos = Depends(get_consultar_cercanos),
+):
+    """Reportes activos alrededor de un punto, del más cercano al más lejano (máximo 200)."""
+    encontrados = caso_de_uso.ejecutar(latitud, longitud, radio_metros, categoria, dias)
+    return [ReporteCercanoSalida.desde_cercano(c) for c in encontrados]
