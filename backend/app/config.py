@@ -20,6 +20,8 @@ class Settings(BaseSettings):
     jwt_minutos_expiracion: int = 60
     mqtt_host: str = "localhost"
     mqtt_port: int = 1883
+    # Orígenes web permitidos, separados por comas (Expo web usa el puerto 8081)
+    cors_origenes: str = "http://localhost:8081"
 
 
 @lru_cache
