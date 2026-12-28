@@ -1,14 +1,16 @@
 """Endpoints de Reportes: /reportes/..."""
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, BackgroundTasks, Depends, Query, status
 from sqlalchemy.orm import Session
 
 from app.identidad.api.dependencias import get_estudiante_actual
 from app.identidad.domain.estudiante import Estudiante
-from app.reportes.api.dependencias import get_consultar_cercanos, get_crear_reporte
+from app.reportes.api.dependencias import get_canal, get_consultar_cercanos, get_crear_reporte
 from app.reportes.api.esquemas import ReporteCercanoSalida, ReporteEntrada, ReporteSalida
+from app.reportes.api.tiempo_real import avisar_reporte
 from app.reportes.application.consultar_cercanos import ConsultarReportesCercanos
 from app.reportes.application.crear_reporte import CrearReporte, DatosDeReporte
+from app.reportes.infrastructure.canal_websocket import CanalDeReportes
 from app.shared.infrastructure.database import get_db
 
 router = APIRouter(prefix="/reportes", tags=["reportes"])
@@ -17,13 +19,18 @@ router = APIRouter(prefix="/reportes", tags=["reportes"])
 @router.post("", status_code=status.HTTP_201_CREATED, response_model=ReporteSalida)
 def crear(
     entrada: ReporteEntrada,
+    tareas: BackgroundTasks,
     estudiante: Estudiante = Depends(get_estudiante_actual),
     caso_de_uso: CrearReporte = Depends(get_crear_reporte),
+    canal: CanalDeReportes = Depends(get_canal),
     db: Session = Depends(get_db),
 ):
     """Crea un reporte. El autor sale del token, nunca del cuerpo de la petición."""
     reporte = caso_de_uso.ejecutar(DatosDeReporte(autor_id=estudiante.id, **entrada.model_dump()))
     db.commit()
+    # Se avisa después del commit y de responder: si algo falla al guardar, nadie se entera de
+    # un reporte que no existe.
+    tareas.add_task(avisar_reporte, canal, "reporte_nuevo", reporte)
     return ReporteSalida.desde_dominio(reporte)
 
 
