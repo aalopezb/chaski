@@ -22,6 +22,8 @@ class Settings(BaseSettings):
     mqtt_port: int = 1883
     # Orígenes web permitidos, separados por comas (Expo web usa el puerto 8081)
     cors_origenes: str = "http://localhost:8081"
+    # Correos que pueden retirar reportes falsos, separados por comas
+    moderadores: str = ""
 
 
 @lru_cache

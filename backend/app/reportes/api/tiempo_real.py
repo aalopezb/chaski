@@ -3,10 +3,13 @@
 1. La app abre la conexión y envía {"token": "<access_token>"} como primer mensaje.
    El token no va en la URL porque las URL quedan escritas en los registros del servidor.
 2. El servidor responde {"tipo": "conectado"} o cierra con el código 4401.
-3. Después llegan eventos: {"tipo": "reporte_nuevo", "reporte": {...}}.
+3. Después llegan eventos:
+   {"tipo": "reporte_nuevo", "reporte": {...}}
+   {"tipo": "reporte_retirado", "id": "..."}
 """
 
 import asyncio
+from uuid import UUID
 
 from fastapi import APIRouter, Depends, WebSocket, WebSocketDisconnect
 from starlette.concurrency import run_in_threadpool
@@ -25,8 +28,15 @@ SESION_INVALIDA = 4401
 
 
 async def avisar_reporte(canal: CanalDeReportes, tipo: str, reporte: Reporte) -> None:
-    datos = ReporteSalida.desde_dominio(reporte).model_dump(mode="json")
-    await canal.difundir(lambda _quien: {"tipo": tipo, "reporte": datos})
+    def para(quien: UUID) -> dict:
+        datos = ReporteSalida.desde_dominio(reporte, lector_id=quien)
+        return {"tipo": tipo, "reporte": datos.model_dump(mode="json")}
+
+    await canal.difundir(para)
+
+
+async def avisar_retiro(canal: CanalDeReportes, reporte_id: UUID) -> None:
+    await canal.difundir(lambda _quien: {"tipo": "reporte_retirado", "id": str(reporte_id)})
 
 
 @router.websocket("/ws/reportes")

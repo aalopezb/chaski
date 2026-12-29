@@ -71,3 +71,13 @@ python -m scripts.seed_reportes --limpiar  # los borra
 
 Con la sesión autorizada en /docs, `POST /reportes` con `categoria` (`rojo`, `amarillo`, `verde` o
 `gris`), `latitud` y `longitud`. Sin sesión devuelve 401.
+
+## Moderación
+
+Escribe en `.env` los correos que pueden retirar reportes falsos y reinicia uvicorn:
+
+```
+MODERADORES=aalopezb@uce.edu.ec
+```
+
+Con esa cuenta, `POST /reportes/{id}/falso` quita el reporte del mapa. Con otra devuelve 403.
