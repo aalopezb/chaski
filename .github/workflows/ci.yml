@@ -54,6 +54,9 @@ jobs:
         run: alembic upgrade head
       - name: Pruebas
         run: pytest -v
+      - name: Pruebas del simulador
+        run: pytest -v
+        working-directory: simulador
 
   mobile:
     name: Pruebas de la app
