@@ -61,3 +61,11 @@ export function validarConfirmacion(contrasena: string, confirmacion: string): s
   if (contrasena !== confirmacion) return 'Las contraseñas no coinciden';
   return null;
 }
+
+// --- Verificación del correo (tarea 2.9) ---
+
+export function validarCodigoVerificacion(codigo: string): string | null {
+  if (!codigo) return 'Ingresa el código';
+  if (!/^\d{6}$/.test(codigo)) return 'El código tiene 6 números';
+  return null;
+}

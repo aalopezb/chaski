@@ -3,6 +3,7 @@ import { describe, expect, it } from '@jest/globals';
 import {
   normalizarCodigoDactilar,
   validarCodigoDactilar,
+  validarCodigoVerificacion,
   validarConfirmacion,
   validarContrasenaLogin,
   validarContrasenaNueva,
@@ -85,5 +86,16 @@ describe('contraseña nueva', () => {
     expect(validarConfirmacion('Chaski2026', 'Chaski2026')).toBeNull();
     expect(validarConfirmacion('Chaski2026', 'Chaski2025')).toBe('Las contraseñas no coinciden');
     expect(validarConfirmacion('Chaski2026', '')).toBe('Repite la contraseña');
+  });
+});
+
+describe('validarCodigoVerificacion', () => {
+  it.each([
+    ['048213', null],
+    ['', 'Ingresa el código'],
+    ['1234', 'El código tiene 6 números'],
+    ['12a456', 'El código tiene 6 números'],
+  ])('"%s"', (codigo, esperado) => {
+    expect(validarCodigoVerificacion(codigo)).toBe(esperado);
   });
 });
