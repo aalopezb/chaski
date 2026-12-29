@@ -36,6 +36,7 @@ chaski/
 ├── mobile/           # App en React Native con Expo (TypeScript)
 ├── docs/             # Lenguaje ubicuo, bounded contexts, decisiones
 ├── infra/            # Configuración de Mosquitto
+├── simulador/        # Rastreador simulado que publica por MQTT
 └── docker-compose.yml  # PostgreSQL + PostGIS y Mosquitto
 ```
 
