@@ -27,6 +27,25 @@ python simulador/main.py
 docker exec chaski-mqtt mosquitto_sub -t "chaski/#" -v
 ```
 
+## Guardar las ubicaciones en la base
+
+Los comandos van dentro de `backend/`, con la base migrada y una cuenta ya registrada.
+
+1. Asigna el rastreador a tu cuenta (solo la primera vez):
+
+```bash
+python -m scripts.crear_rastreador --correo tu-usuario@uce.edu.ec --nombre "Mochila"
+```
+
+2. En una terminal, deja escuchando al suscriptor:
+
+```bash
+python -m scripts.escuchar_rastreadores
+```
+
+3. En otra terminal, desde la raíz, corre `python simulador/main.py`. En la primera debe aparecer
+   una línea por cada ubicación guardada.
+
 ## Contrato con el ESP32
 
 - Tópico: `chaski/rastreadores/<código>/ubicacion`

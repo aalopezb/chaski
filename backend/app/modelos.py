@@ -5,7 +5,15 @@ modelos nuevos, se importan aquí.
 """
 
 from app.identidad.infrastructure.modelos import CodigoVerificacionModelo, EstudianteModelo
+from app.pertenencias.infrastructure.modelos import RastreadorModelo, UbicacionModelo
 from app.reportes.infrastructure.modelos import ReporteModelo
 from app.shared.infrastructure.database import Base
 
-__all__ = ["Base", "CodigoVerificacionModelo", "EstudianteModelo", "ReporteModelo"]
+__all__ = [
+    "Base",
+    "CodigoVerificacionModelo",
+    "EstudianteModelo",
+    "RastreadorModelo",
+    "ReporteModelo",
+    "UbicacionModelo",
+]
