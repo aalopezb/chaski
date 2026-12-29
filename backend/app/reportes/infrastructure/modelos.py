@@ -35,3 +35,5 @@ class ReporteModelo(Base):
         DateTime(timezone=True), server_default=func.now(), index=True
     )
     activo: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")
+    # Estudiante moderador que lo marcó como falso. Vacío en los reportes normales.
+    moderado_por: Mapped[uuid.UUID | None] = mapped_column()
