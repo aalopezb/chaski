@@ -46,6 +46,9 @@ python -m scripts.escuchar_rastreadores
 3. En otra terminal, desde la raíz, corre `python simulador/main.py`. En la primera debe aparecer
    una línea por cada ubicación guardada.
 
+4. Con la API corriendo y tu sesión autorizada en http://localhost:8000/docs, prueba
+   `GET /pertenencias/rastreadores`: debe salir tu mochila con su última ubicación.
+
 ## Contrato con el ESP32
 
 - Tópico: `chaski/rastreadores/<código>/ubicacion`
