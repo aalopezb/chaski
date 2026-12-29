@@ -20,6 +20,8 @@ class Reporte:
     id: UUID = field(default_factory=uuid4)
     creado_en: datetime = field(default_factory=lambda: datetime.now(UTC))
     activo: bool = True
+    # Quién lo marcó como falso. None si nadie lo ha hecho.
+    moderado_por: UUID | None = None
 
     def __post_init__(self) -> None:
         self.descripcion = _limpiar_descripcion(self.descripcion)
@@ -45,6 +47,17 @@ class Reporte:
     @property
     def es_incidente(self) -> bool:
         return self.categoria.es_incidente
+
+    @property
+    def es_falso(self) -> bool:
+        return self.moderado_por is not None
+
+    def marcar_como_falso(self, moderador_id: UUID) -> None:
+        """Deja de verse en el mapa. No se borra, para saber quién lo creó y quién lo retiró."""
+        if self.es_falso:
+            return
+        self.activo = False
+        self.moderado_por = moderador_id
 
     def __eq__(self, otro: object) -> bool:
         # Dos entidades son la misma si tienen el mismo id.
