@@ -7,6 +7,7 @@ from fastapi.responses import JSONResponse
 from app.config import get_settings
 from app.identidad.api import router as identidad
 from app.identidad.domain.errores import ErrorDeIdentidad
+from app.pertenencias.api import router as pertenencias
 from app.reportes.api import router as reportes
 from app.reportes.api import tiempo_real
 from app.reportes.domain.errores import ErrorDeReporte
@@ -31,6 +32,7 @@ def create_app() -> FastAPI:
     app.include_router(identidad.router)
     app.include_router(reportes.router)
     app.include_router(tiempo_real.router)
+    app.include_router(pertenencias.router)
 
     @app.exception_handler(ErrorDeIdentidad)
     @app.exception_handler(ErrorDeReporte)
