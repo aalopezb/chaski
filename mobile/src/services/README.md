@@ -1,1 +1,1 @@
-Servicios que hablan con el backend: cliente HTTP y almacenamiento del token (sprint 2).
+Servicios que hablan con el backend o con el celular: cliente HTTP, sesión y almacén cifrado.

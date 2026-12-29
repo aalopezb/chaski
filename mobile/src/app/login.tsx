@@ -1,7 +1,6 @@
-import { router } from 'expo-router';
-import { useState } from 'react';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useState } from 'react';
 import {
-  Alert,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -11,33 +10,61 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Aviso } from '@/components/Aviso';
 import { BotonPrincipal, Enlace } from '@/components/Botones';
 import { CampoTexto } from '@/components/CampoTexto';
 import { EncabezadoMarca, PieCreditos } from '@/components/Encabezado';
+import { ModalAyuda } from '@/components/ModalAyuda';
 import { validarContrasenaLogin, validarCorreo } from '@/models/validaciones';
+import { ErrorDeApi, mensajeDe } from '@/services/api';
+import { useSesion } from '@/services/SesionContext';
 import { colores, fuentes } from '@/theme';
 
 /**
  * Pantalla de inicio de sesión (prototipo 3.1, izquierda).
- * Por ahora solo valida el formato. La conexión con POST /auth/login llega en la tarea 2.9.
+ * Si la cuenta todavía no está verificada, lleva a la pantalla del código.
  */
 export default function Login() {
+  const { entrar } = useSesion();
+  // Llegan desde /verificar cuando el correo ya quedó confirmado.
+  const parametros = useLocalSearchParams<{ correo?: string; verificado?: string }>();
   const [correo, setCorreo] = useState('');
   const [contrasena, setContrasena] = useState('');
   const [errores, setErrores] = useState<{ correo?: string | null; contrasena?: string | null }>(
     {},
   );
+  const [errorServidor, setErrorServidor] = useState<string | null>(null);
+  const [enviando, setEnviando] = useState(false);
+  const [ayudaVisible, setAyudaVisible] = useState(false);
 
-  function iniciarSesion() {
+  useEffect(() => {
+    if (parametros.correo) setCorreo(parametros.correo);
+  }, [parametros.correo]);
+
+  async function iniciarSesion() {
+    if (enviando) return;
     const nuevos = {
       correo: validarCorreo(correo),
       contrasena: validarContrasenaLogin(contrasena),
     };
     setErrores(nuevos);
     if (nuevos.correo || nuevos.contrasena) return;
-    // TODO(2.9): llamar a POST /auth/login y guardar el token antes de entrar.
-    // replace (y no push) para que el botón atrás no vuelva al login.
-    router.replace('/inicio');
+
+    setEnviando(true);
+    setErrorServidor(null);
+    try {
+      await entrar(correo, contrasena);
+      // replace (y no push) para que el botón atrás no vuelva al login.
+      router.replace('/inicio');
+    } catch (error) {
+      if (error instanceof ErrorDeApi && error.estado === 403) {
+        router.push({ pathname: '/verificar', params: { correo } });
+      } else {
+        setErrorServidor(mensajeDe(error));
+      }
+    } finally {
+      setEnviando(false);
+    }
   }
 
   return (
@@ -86,13 +113,26 @@ export default function Login() {
           <View style={styles.olvido}>
             <Enlace
               texto="¿Olvidaste tu contraseña?"
-              onPress={() =>
-                Alert.alert('Chaski', 'La recuperación de contraseña estará disponible pronto.')
-              }
+              onPress={() => setAyudaVisible(true)}
             />
           </View>
 
-          <BotonPrincipal texto="Iniciar sesión" onPress={iniciarSesion} />
+          <View style={styles.accion}>
+            <Aviso
+              tipo="exito"
+              mensaje={
+                parametros.verificado && !errorServidor
+                  ? 'Tu correo quedó confirmado. Ya puedes iniciar sesión.'
+                  : null
+              }
+            />
+            <Aviso tipo="error" mensaje={errorServidor} />
+            <BotonPrincipal
+              texto={enviando ? 'Entrando...' : 'Iniciar sesión'}
+              onPress={iniciarSesion}
+              deshabilitado={enviando}
+            />
+          </View>
 
           <View style={styles.registro}>
             <Text style={styles.subtitulo}>¿No tienes una cuenta? </Text>
@@ -103,6 +143,13 @@ export default function Login() {
           <PieCreditos />
         </ScrollView>
       </KeyboardAvoidingView>
+
+      <ModalAyuda
+        visible={ayudaVisible}
+        titulo="Recuperar contraseña"
+        mensaje="La recuperación de contraseña estará disponible pronto."
+        onCerrar={() => setAyudaVisible(false)}
+      />
     </SafeAreaView>
   );
 }
@@ -125,6 +172,7 @@ const styles = StyleSheet.create({
   },
   espacioArriba: { marginTop: 16 },
   olvido: { alignItems: 'flex-end', marginTop: 12, marginBottom: 24 },
+  accion: { gap: 16 },
   registro: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginTop: 20 },
   relleno: { flex: 1, minHeight: 32 },
 });

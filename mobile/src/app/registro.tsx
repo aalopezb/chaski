@@ -2,7 +2,6 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import {
-  Alert,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -13,6 +12,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Aviso } from '@/components/Aviso';
 import { BotonPrincipal } from '@/components/Botones';
 import { CampoTexto } from '@/components/CampoTexto';
 import { Logo } from '@/components/Encabezado';
@@ -25,6 +25,8 @@ import {
   validarCorreo,
   validarNombre,
 } from '@/models/validaciones';
+import { mensajeDe } from '@/services/api';
+import { registrar as crearCuenta } from '@/services/identidad';
 import { colores, fuentes } from '@/theme';
 
 const AYUDA_CODIGO =
@@ -52,19 +54,22 @@ const VACIO: Campos = {
 
 /**
  * Pantalla de registro verificado (prototipo 3.1, derecha).
- * Valida el formato de cada campo. La conexión con POST /auth/registro llega en la tarea 2.9.
+ * Valida el formato, crea la cuenta en la API y pasa a la pantalla del código de verificación.
  */
 export default function Registro() {
   const [datos, setDatos] = useState<Campos>(VACIO);
   const [errores, setErrores] = useState<Errores>({});
   const [ayudaVisible, setAyudaVisible] = useState(false);
+  const [errorServidor, setErrorServidor] = useState<string | null>(null);
+  const [enviando, setEnviando] = useState(false);
 
   function cambiar(campo: keyof Campos, valor: string) {
     setDatos((d) => ({ ...d, [campo]: valor }));
     setErrores((e) => ({ ...e, [campo]: null }));
   }
 
-  function registrar() {
+  async function registrar() {
+    if (enviando) return;
     const nuevos: Errores = {
       nombre: validarNombre(datos.nombre, 'nombre'),
       apellido: validarNombre(datos.apellido, 'apellido'),
@@ -75,8 +80,23 @@ export default function Registro() {
     };
     setErrores(nuevos);
     if (Object.values(nuevos).some(Boolean)) return;
-    // TODO(2.9): llamar a POST /auth/registro y pasar a la pantalla del código de verificación.
-    Alert.alert('Chaski', 'Datos correctos. El registro con el servidor llega en el sprint 2.');
+
+    setEnviando(true);
+    setErrorServidor(null);
+    try {
+      const cuenta = await crearCuenta({
+        nombre: datos.nombre,
+        apellido: datos.apellido,
+        correo: datos.correo,
+        codigo_dactilar: datos.codigo,
+        contrasena: datos.contrasena,
+      });
+      router.replace({ pathname: '/verificar', params: { correo: cuenta.correo } });
+    } catch (error) {
+      setErrorServidor(mensajeDe(error));
+    } finally {
+      setEnviando(false);
+    }
   }
 
   return (
@@ -186,7 +206,12 @@ export default function Registro() {
           />
 
           <View style={styles.boton}>
-            <BotonPrincipal texto="Verificar y Continuar" onPress={registrar} />
+            <Aviso tipo="error" mensaje={errorServidor} />
+            <BotonPrincipal
+              texto={enviando ? 'Creando tu cuenta...' : 'Verificar y Continuar'}
+              onPress={registrar}
+              deshabilitado={enviando}
+            />
           </View>
 
           <View style={styles.privacidad}>
@@ -254,7 +279,7 @@ const styles = StyleSheet.create({
     color: colores.textoSecundario,
     marginTop: 6,
   },
-  boton: { marginTop: 28 },
+  boton: { marginTop: 28, gap: 16 },
   privacidad: {
     flexDirection: 'row',
     alignItems: 'center',

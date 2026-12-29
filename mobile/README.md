@@ -19,6 +19,21 @@ npm run android  # abre el emulador de Android, si tienes Android Studio
 
 El celular y la compu deben estar en la misma red Wi-Fi. Si la red de la U bloquea la conexión, usa `npx expo start --tunnel`.
 
+## Conexión con el backend
+
+La app necesita la API corriendo en la misma compu:
+
+```bash
+cd backend
+uvicorn app.main:app --reload --host 0.0.0.0
+```
+
+La app usa sola la IP de la compu que muestra el QR, en el puerto 8000. Si usas `--tunnel` o la API
+está en otro lado, copia `.env.example` como `.env`, escribe ahí `EXPO_PUBLIC_API_URL` y reinicia
+Expo.
+
+El código de verificación aparece en la consola de uvicorn, porque todavía no se envían correos.
+
 ## Estructura
 
 ```
@@ -28,7 +43,7 @@ mobile/
 └── src/
     ├── app/          # pantallas: cada archivo es una ruta (Expo Router)
     ├── components/   # piezas reutilizables (campos, botones, encabezados)
-    ├── services/     # cliente HTTP de la API (sprint 2)
+    ├── services/     # cliente HTTP de la API, sesión y almacén cifrado
     ├── models/       # tipos y validaciones
     └── theme.ts      # colores y fuentes de la línea gráfica
 ```

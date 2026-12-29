@@ -1,6 +1,10 @@
 import { Redirect } from 'expo-router';
 
-/** La app abre en el login. En el sprint 2, si hay un token guardado, irá directo al inicio. */
+import { useSesion } from '@/services/SesionContext';
+
+/** Con una sesión guardada, la app abre en el inicio; si no, en el login. */
 export default function Index() {
-  return <Redirect href="/login" />;
+  const { cargando, sesion } = useSesion();
+  if (cargando) return null;
+  return <Redirect href={sesion ? '/inicio' : '/login'} />;
 }
