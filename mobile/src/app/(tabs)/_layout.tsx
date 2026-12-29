@@ -1,15 +1,21 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import { Redirect } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
 
 import { seccion } from '@/models/secciones';
+import { useSesion } from '@/services/SesionContext';
 import { colores, fuentes } from '@/theme';
 
 // Tabs entrega el color como ColorValue; los íconos solo aceptan texto.
 const comoTexto = (color: unknown) => (typeof color === 'string' ? color : undefined);
 
-/** Barra de navegación inferior con las cuatro secciones del prototipo. */
+/** Barra de navegación inferior con las cuatro secciones. Sin sesión, vuelve al login. */
 export default function TabsLayout() {
+  const { cargando, sesion } = useSesion();
+  if (cargando) return null;
+  if (!sesion) return <Redirect href="/login" />;
+
   return (
     <Tabs
       screenOptions={{

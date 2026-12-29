@@ -11,6 +11,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
+import { SesionProvider } from '@/services/SesionContext';
 import { colores } from '@/theme';
 
 // Mantiene la pantalla de carga hasta que las fuentes estén listas.
@@ -36,7 +37,7 @@ export default function RootLayout() {
   }
 
   return (
-    <>
+    <SesionProvider>
       <StatusBar style="dark" />
       <Stack
         screenOptions={{
@@ -44,6 +45,6 @@ export default function RootLayout() {
           contentStyle: { backgroundColor: colores.fondo },
         }}
       />
-    </>
+    </SesionProvider>
   );
 }
