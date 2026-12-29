@@ -102,3 +102,19 @@ def test_buscar_cercanos_filtra_categoria_fecha_e_inactivos(db):
         repositorio.guardar(reporte)
 
     assert repositorio.buscar_cercanos(CENTRO, 500, HACE_UN_MES, Categoria.ROJO) == [rojo]
+
+
+# --- Moderación (tarea 2.4) ---
+
+
+def test_un_reporte_falso_se_conserva_pero_no_sale_en_el_mapa(db):
+    repositorio = RepositorioDeReportesSQLAlchemy(db)
+    reporte, moderador = nuevo_reporte(latitud=0.0, longitud=-30.0), uuid4()
+    repositorio.guardar(reporte)
+
+    reporte.marcar_como_falso(moderador)
+    repositorio.guardar(reporte)
+    db.expire_all()
+
+    assert repositorio.obtener(reporte.id).moderado_por == moderador
+    assert repositorio.buscar_cercanos(CENTRO, 500, HACE_UN_MES) == []

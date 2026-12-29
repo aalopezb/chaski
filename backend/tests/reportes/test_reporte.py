@@ -57,3 +57,22 @@ def test_dos_reportes_son_iguales_solo_si_tienen_el_mismo_id():
     a, b = crear(), crear()
     assert a != b
     assert a == a
+
+
+def test_marcar_como_falso_lo_desactiva_y_guarda_quien_fue():
+    reporte, moderador = crear(), uuid4()
+
+    reporte.marcar_como_falso(moderador)
+
+    assert reporte.es_falso
+    assert not reporte.activo
+    assert reporte.moderado_por == moderador
+
+
+def test_marcarlo_dos_veces_conserva_al_primer_moderador():
+    reporte, primero = crear(), uuid4()
+
+    reporte.marcar_como_falso(primero)
+    reporte.marcar_como_falso(uuid4())
+
+    assert reporte.moderado_por == primero

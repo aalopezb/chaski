@@ -29,6 +29,7 @@ class RepositorioDeReportesSQLAlchemy:
         modelo.ubicacion = WKTElement(reporte.coordenada.como_wkt(), srid=4326)
         modelo.creado_en = reporte.creado_en
         modelo.activo = reporte.activo
+        modelo.moderado_por = reporte.moderado_por
         self._session.add(modelo)
         self._session.flush()
 
@@ -79,4 +80,5 @@ def _a_dominio(modelo: ReporteModelo, latitud: float, longitud: float) -> Report
         descripcion=modelo.descripcion,
         creado_en=modelo.creado_en,
         activo=modelo.activo,
+        moderado_por=modelo.moderado_por,
     )

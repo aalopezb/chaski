@@ -21,6 +21,9 @@ class ReporteEntrada(BaseModel):
 
 
 class ReporteSalida(BaseModel):
+    """Lo que ve la app. A propósito no lleva autor_id ni nombre: reportar es anónimo
+    para los demás estudiantes. `es_mio` solo le dice a cada quien cuáles son los suyos."""
+
     id: UUID
     categoria: str
     categoria_nombre: str
@@ -28,9 +31,10 @@ class ReporteSalida(BaseModel):
     latitud: float
     longitud: float
     creado_en: datetime
+    es_mio: bool
 
     @classmethod
-    def desde_dominio(cls, reporte: Reporte) -> "ReporteSalida":
+    def desde_dominio(cls, reporte: Reporte, lector_id: UUID) -> "ReporteSalida":
         return cls(
             id=reporte.id,
             categoria=reporte.categoria.value,
@@ -39,6 +43,7 @@ class ReporteSalida(BaseModel):
             latitud=reporte.coordenada.latitud,
             longitud=reporte.coordenada.longitud,
             creado_en=reporte.creado_en,
+            es_mio=reporte.autor_id == lector_id,
         )
 
 
@@ -46,6 +51,6 @@ class ReporteCercanoSalida(ReporteSalida):
     distancia_metros: float
 
     @classmethod
-    def desde_cercano(cls, cercano: ReporteCercano) -> "ReporteCercanoSalida":
-        base = ReporteSalida.desde_dominio(cercano.reporte)
+    def desde_cercano(cls, cercano: ReporteCercano, lector_id: UUID) -> "ReporteCercanoSalida":
+        base = ReporteSalida.desde_dominio(cercano.reporte, lector_id)
         return cls(**base.model_dump(), distancia_metros=cercano.distancia_metros)
