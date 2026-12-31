@@ -28,7 +28,13 @@
       "expo-router",
       "expo-font",
       "expo-splash-screen",
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Chaski usa tu ubicación para mostrarte los reportes cercanos y ubicar los que tú crees."
+        }
+      ]
     ]
   }
 }
