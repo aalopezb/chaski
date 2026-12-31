@@ -1,11 +1,17 @@
+import { useEffect } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 
+import { ZONA_UCE } from '@/models/zona';
 import { colores, coloresCategoria, fuentes, medidas } from '@/theme';
 
 import type { PropsMapa } from './MapaReportes';
 
 /** En el navegador no hay mapa nativo: se muestra la misma información como lista. */
-export function MapaReportes({ reportes }: PropsMapa) {
+export function MapaReportes({ reportes, alMover, miUbicacion }: PropsMapa) {
+  useEffect(() => {
+    if (miUbicacion) alMover({ ...ZONA_UCE, ...miUbicacion });
+  }, [miUbicacion, alMover]);
+
   return (
     <FlatList
       style={StyleSheet.absoluteFill}

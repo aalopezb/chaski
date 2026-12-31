@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import MapView, { Marker, type Region } from 'react-native-maps';
 
 import type { Reporte } from '@/models/reporte';
-import type { Zona } from '@/models/zona';
+import type { Punto, Zona } from '@/models/zona';
 import { colores, coloresCategoria } from '@/theme';
 
 export type PropsMapa = {
@@ -11,19 +11,35 @@ export type PropsMapa = {
   reportes: Reporte[];
   /** Se llama cuando el estudiante termina de mover o acercar el mapa. */
   alMover: (zona: Zona) => void;
+  /** Dónde está el estudiante. Al cambiar, el mapa se mueve hasta ahí y muestra el punto azul. */
+  miUbicacion: Punto | null;
 };
+
+const DELTA_CERCA = 0.008; // unos 900 metros
 
 /**
  * Mapa con un círculo de color por reporte (Google Maps en Android, Apple Maps en iPhone).
  * react-native-maps no funciona en el navegador: ahí se usa MapaReportes.web.tsx.
  */
-export function MapaReportes({ zonaInicial, reportes, alMover }: PropsMapa) {
+export function MapaReportes({ zonaInicial, reportes, alMover, miUbicacion }: PropsMapa) {
+  const mapa = useRef<MapView>(null);
+
+  useEffect(() => {
+    if (!miUbicacion) return;
+    mapa.current?.animateToRegion(
+      aRegion({ ...miUbicacion, deltaLatitud: DELTA_CERCA, deltaLongitud: DELTA_CERCA }),
+    );
+  }, [miUbicacion]);
+
   return (
     <MapView
+      ref={mapa}
       style={StyleSheet.absoluteFill}
       initialRegion={aRegion(zonaInicial)}
       onRegionChangeComplete={(region) => alMover(aZona(region))}
       toolbarEnabled={false}
+      showsUserLocation={miUbicacion !== null}
+      showsMyLocationButton={false}
     >
       {reportes.map((reporte) => (
         <Marcador key={reporte.id} reporte={reporte} />
