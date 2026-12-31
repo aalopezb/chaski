@@ -34,6 +34,14 @@ Expo.
 
 El código de verificación aparece en la consola de uvicorn, porque todavía no se envían correos.
 
+## Mapa
+
+En Expo Go el mapa funciona sin configurar nada. Para el APK (sprint 5) hará falta una clave de
+Google Maps para Android. En el navegador se muestra una lista, porque `react-native-maps` solo
+funciona en el celular.
+
+Si el mapa sale vacío, carga los datos de prueba: `python -m scripts.seed_reportes` en `backend/`.
+
 ## Estructura
 
 ```
