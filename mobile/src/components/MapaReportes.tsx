@@ -13,6 +13,7 @@ export type PropsMapa = {
   alMover: (zona: Zona) => void;
   /** Dónde está el estudiante. Al cambiar, el mapa se mueve hasta ahí y muestra el punto azul. */
   miUbicacion: Punto | null;
+  alElegir: (reporte: Reporte) => void;
 };
 
 const DELTA_CERCA = 0.008; // unos 900 metros
@@ -21,7 +22,7 @@ const DELTA_CERCA = 0.008; // unos 900 metros
  * Mapa con un círculo de color por reporte (Google Maps en Android, Apple Maps en iPhone).
  * react-native-maps no funciona en el navegador: ahí se usa MapaReportes.web.tsx.
  */
-export function MapaReportes({ zonaInicial, reportes, alMover, miUbicacion }: PropsMapa) {
+export function MapaReportes({ zonaInicial, reportes, alMover, miUbicacion, alElegir }: PropsMapa) {
   const mapa = useRef<MapView>(null);
 
   useEffect(() => {
@@ -42,13 +43,15 @@ export function MapaReportes({ zonaInicial, reportes, alMover, miUbicacion }: Pr
       showsMyLocationButton={false}
     >
       {reportes.map((reporte) => (
-        <Marcador key={reporte.id} reporte={reporte} />
+        <Marcador key={reporte.id} reporte={reporte} alElegir={alElegir} />
       ))}
     </MapView>
   );
 }
 
-function Marcador({ reporte }: { reporte: Reporte }) {
+type PropsMarcador = { reporte: Reporte; alElegir: (reporte: Reporte) => void };
+
+function Marcador({ reporte, alElegir }: PropsMarcador) {
   // Android convierte el marcador en una imagen. Se deja que lo redibuje un momento, hasta que
   // el círculo esté listo, y luego se apaga para que el mapa vaya fluido.
   const [dibujando, setDibujando] = useState(true);
@@ -60,8 +63,8 @@ function Marcador({ reporte }: { reporte: Reporte }) {
   return (
     <Marker
       coordinate={{ latitude: reporte.latitud, longitude: reporte.longitud }}
-      title={reporte.categoria_nombre}
-      description={reporte.descripcion ?? undefined}
+      onPress={() => alElegir(reporte)}
+      accessibilityLabel={reporte.categoria_nombre}
       anchor={{ x: 0.5, y: 0.5 }}
       tracksViewChanges={dibujando}
     >

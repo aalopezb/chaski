@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { ZONA_UCE } from '@/models/zona';
 import { colores, coloresCategoria, fuentes, medidas } from '@/theme';
@@ -7,7 +7,7 @@ import { colores, coloresCategoria, fuentes, medidas } from '@/theme';
 import type { PropsMapa } from './MapaReportes';
 
 /** En el navegador no hay mapa nativo: se muestra la misma información como lista. */
-export function MapaReportes({ reportes, alMover, miUbicacion }: PropsMapa) {
+export function MapaReportes({ reportes, alMover, miUbicacion, alElegir }: PropsMapa) {
   useEffect(() => {
     if (miUbicacion) alMover({ ...ZONA_UCE, ...miUbicacion });
   }, [miUbicacion, alMover]);
@@ -22,13 +22,13 @@ export function MapaReportes({ reportes, alMover, miUbicacion }: PropsMapa) {
         <Text style={styles.nota}>El mapa se ve en el celular. Aquí está la lista de reportes.</Text>
       }
       renderItem={({ item }) => (
-        <View style={styles.fila}>
+        <Pressable style={styles.fila} onPress={() => alElegir(item)}>
           <View style={[styles.punto, { backgroundColor: coloresCategoria[item.categoria] }]} />
           <View style={styles.textos}>
             <Text style={styles.categoria}>{item.categoria_nombre}</Text>
             <Text style={styles.descripcion}>{item.descripcion ?? 'Sin descripción'}</Text>
           </View>
-        </View>
+        </Pressable>
       )}
     />
   );
