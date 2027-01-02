@@ -1,14 +1,22 @@
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AppState } from 'react-native';
 
+import { aplicarEvento } from '@/models/eventos';
 import type { Reporte } from '@/models/reporte';
 import { type Zona, ZONA_UCE } from '@/models/zona';
 
 import { mensajeDe } from './api';
 import { buscarCercanos } from './reportes';
+import { useSesion } from './SesionContext';
+import { escucharReportes } from './tiempoReal';
 
-/** Reportes de la zona visible. Se piden al abrir la pestaña y cada vez que se mueve el mapa. */
+/**
+ * Reportes de la zona visible. Se piden al abrir la pestaña y al mover el mapa,
+ * y entre medio se actualizan en vivo por WebSocket.
+ */
 export function useReportesDelMapa() {
+  const token = useSesion().sesion?.token;
   const [reportes, setReportes] = useState<Reporte[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [cargando, setCargando] = useState(false);
@@ -45,6 +53,25 @@ export function useReportesDelMapa() {
       recargar();
     }, [recargar]),
   );
+
+  useEffect(() => {
+    if (!token) return;
+    return escucharReportes(token, (evento) => {
+      if (evento.tipo === 'conectado') {
+        recargar(); // recupera lo que pasó mientras no había conexión
+      } else {
+        setReportes((lista) => aplicarEvento(lista, evento, zona.current));
+      }
+    });
+  }, [token, recargar]);
+
+  // El celular corta las conexiones en segundo plano: al volver a la app se actualiza.
+  useEffect(() => {
+    const suscripcion = AppState.addEventListener('change', (estado) => {
+      if (estado === 'active') recargar();
+    });
+    return () => suscripcion.remove();
+  }, [recargar]);
 
   return { reportes, error, cargando, recargar, mover };
 }
